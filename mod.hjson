@@ -1,0 +1,8 @@
+name: better-time-control
+displayName: "Better Time Control"
+author: Welloty
+description: "Часто долгие ожидания волны или запуска завода надоедают, мод better time control решает эту проблему! вы можете ускорять, замедлять время, это бывает очень полезным."
+version: 0.1.0
+minGameVersion: 160
+main: "bettertimecontrol.BetterTimeControlMod"
+java: true

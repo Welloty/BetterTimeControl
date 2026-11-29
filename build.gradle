@@ -1,0 +1,59 @@
+plugins {
+    id 'java'
+}
+
+group = 'bettertimecontrol'
+version = '0.1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+    google()
+    maven { url = 'https://www.jitpack.io' }
+}
+
+configurations {
+    d8
+}
+
+dependencies {
+    // Mindustry v8 (build 160); игровая библиотека нужна только при компиляции.
+    compileOnly 'com.github.Anuken.Mindustry:core:v160'
+    // D8 упакует Java-классы в DEX, который нужен Android-версии игры.
+    d8 'com.android.tools:r8:8.9.35'
+}
+
+jar {
+    archiveBaseName = 'better-time-control-desktop'
+    from('.') {
+        include 'mod.hjson'
+    }
+}
+
+tasks.register('androidDex', JavaExec) {
+    dependsOn tasks.named('jar')
+    classpath = configurations.d8
+    mainClass = 'com.android.tools.r8.D8'
+    def dexJar = layout.buildDirectory.file('android-dex.jar').get().asFile
+    args '--min-api', '21', '--output', dexJar.absolutePath
+    configurations.compileClasspath.files.each {
+        args '--classpath', it.absolutePath
+    }
+    args tasks.named('jar').get().archiveFile.get().asFile.absolutePath
+}
+
+tasks.register('deploy', Jar) {
+    dependsOn tasks.named('jar'), tasks.named('androidDex')
+    archiveFileName = 'better-time-control.jar'
+    from(sourceSets.main.output)
+    from('.') {
+        include 'mod.hjson'
+    }
+    from(zipTree(layout.buildDirectory.file('android-dex.jar'))) {
+        include 'classes.dex'
+    }
+}
