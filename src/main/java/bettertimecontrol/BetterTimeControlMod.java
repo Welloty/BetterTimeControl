@@ -1,5 +1,6 @@
 package bettertimecontrol;
 
+import arc.Core;
 import arc.Events;
 import arc.input.KeyCode;
 import arc.scene.event.InputEvent;
@@ -28,7 +29,9 @@ public class BetterTimeControlMod extends Mod {
     private Table menu;
     private Slider speedSlider;
     private Label speedValue;
+    private Label networkHint;
     private float gameSpeed = defaultGameSpeed;
+    private boolean customTimeProvider;
 
     public BetterTimeControlMod() {
         Events.on(ClientLoadEvent.class, event -> createMenu());
@@ -39,6 +42,7 @@ public class BetterTimeControlMod extends Mod {
             setGameSpeed(defaultGameSpeed);
             installGameSpeedProvider();
             setMenuVisible(true);
+            updateNetworkAvailability();
         });
         Events.on(ResetEvent.class, event -> {
             setMenuVisible(false);
@@ -62,12 +66,19 @@ public class BetterTimeControlMod extends Mod {
         speedSlider.setValue(gameSpeed);
         speedValue = new Label(formatSpeed(gameSpeed), Styles.defaultLabel);
         speedSlider.changed(() -> {
-            setGameSpeed(speedSlider.getValue());
-            speedValue.setText(formatSpeed(gameSpeed));
+            if (!Vars.net.active()) {
+                setGameSpeed(speedSlider.getValue());
+            }
+            updateNetworkAvailability();
         });
         speedRow.add(speedSlider).width(220f).padRight(8f);
-        speedRow.add(speedValue).width(48f).right();
+        speedRow.add(speedValue).width(72f).right();
         controls.add(speedRow).growX();
+        controls.row();
+        networkHint = new Label("Изменение скорости отключено в сетевой игре", Styles.defaultLabel);
+        networkHint.setWrap(true);
+        networkHint.visible = false;
+        controls.add(networkHint).width(300f).padTop(4f).left();
         menu.add(controls).pad(12f);
 
         // Перетаскивание за верхнюю полоску — одинаково работает мышью и касанием.
@@ -114,12 +125,32 @@ public class BetterTimeControlMod extends Mod {
     }
 
     private void installGameSpeedProvider() {
-        Time.setDeltaProvider(() -> Math.min(arc.Core.graphics.getDeltaTime() * 60f, 3f) * gameSpeed);
+        if (!Vars.net.active()) {
+            Time.setDeltaProvider(() -> Math.min(Core.graphics.getDeltaTime() * 60f, 3f)
+                * (Vars.net.active() ? defaultGameSpeed : gameSpeed));
+            customTimeProvider = true;
+        }
     }
 
     private void restoreDefaultTimeProvider() {
-        Time.setDeltaProvider(() -> Math.min(arc.Core.graphics.getDeltaTime() * 60f, 3f));
+        if (customTimeProvider) {
+            Time.setDeltaProvider(() -> Math.min(Core.graphics.getDeltaTime() * 60f, 3f));
+            customTimeProvider = false;
+        }
         setGameSpeed(defaultGameSpeed);
+    }
+
+    private void updateNetworkAvailability() {
+        boolean networkGame = Vars.net.active();
+        if (speedSlider != null) {
+            speedSlider.setDisabled(networkGame);
+        }
+        if (speedValue != null) {
+            speedValue.setText(networkGame ? "Онлайн" : formatSpeed(gameSpeed));
+        }
+        if (networkHint != null) {
+            networkHint.visible = networkGame;
+        }
     }
 
     private void setMenuVisible(boolean visible) {
