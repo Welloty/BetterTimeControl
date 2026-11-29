@@ -1,11 +1,11 @@
 # Better Time Control
 
-Заготовка Java-мода для Mindustry v8 (build 160). Планируемое назначение — дать игроку возможность управлять ходом игрового времени: ускорять, замедлять и приостанавливать его.
+Java-мод для Mindustry v8 (build 160), позволяющий менять скорость игрового времени.
 
 ## Структура
 
 - `mod.hjson` — метаданные мода и точка входа.
-- `src/main/java/bettertimecontrol/BetterTimeControlMod.java` — точка входа и перемещаемое окно-заготовка; логика управления временем пока не реализована.
+- `src/main/java/bettertimecontrol/BetterTimeControlMod.java` — точка входа и перемещаемое окно с ползунком скорости игры от 0% до 300%.
 - `build.gradle`, `settings.gradle` — сборка Java-мода.
 
 ## Сборка
@@ -23,6 +23,8 @@ gradle deploy
 ```sh
 cp build/libs/better-time-control.jar ~/storage/downloads/
 ```
+
+Русские строки в Java-коде компилируются в UTF-8.
 
 В Mindustry импортируй JAR через меню модов и перезапусти игру, если она попросит.
 
